@@ -47,6 +47,8 @@ summary{font-weight:600;min-height:32px}
 #timer.done{background:#1f9d55;animation:flash .5s 8 alternate}
 @keyframes flash{to{background:#ffd43b;color:#111}}
 @media (prefers-reduced-motion:reduce){#timer.done,body.warn{animation:none}body.warn{background:#4a1a1a}}
+textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ex .tip{color:#ffd43b;font-weight:600}
 </style>
 </head>
 <body>
@@ -56,6 +58,7 @@ summary{font-weight:600;min-height:32px}
   <button data-s="B">Sessione B</button>
 </nav>
 <main id="list"></main>
+<textarea id="note" rows="2" maxlength="300" aria-label="Nota sulla sessione" placeholder="Nota (es. dormito male, dolore al polso)"></textarea>
 <button class="primary wide" id="save">Salva progressi</button>
 <div id="msg" role="status"></div>
 
@@ -66,6 +69,7 @@ summary{font-weight:600;min-height:32px}
     <option value="w">Peso massimo</option>
     <option value="v">Volume totale (kg × rip)</option>
     <option value="e">Sforzo percepito e carico</option>
+    <option value="d">Durata della sessione</option>
   </select>
   <div class="chart"><canvas id="chart"></canvas></div>
   <p class="last" id="empty"></p>
@@ -125,7 +129,20 @@ let draft = load('gym-draft', {});
 if (draft.date !== today()) draft = {date: today(), v: {}};
 let current = load('gym-tab', 'A');
 
+const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+// Ultime due volte: tutte le serie valutate a RIR 3 o più, senza aumento di carico nel frattempo
+function tip(e){
+  const last = history.filter(h => h.data[e.id]).slice(-2).map(h => h.data[e.id].filter(s => s.w !== null || s.r !== null));
+  if (last.length < 2 || !last.every(sets => sets.length && sets.every(s => s.e >= 3))) return '';
+  const [a, b] = last.map(sets => Math.max(...sets.map(s => s.w || 0)));
+  if (b > a) return '';
+  const what = b ? 'aumenta il carico di 1-2 kg' : 'aumenta le ripetizioni o rendi l’esercizio più difficile';
+  return `<p class="tip">📈 Suggerimento: ${what}.</p>`;
+}
+
 function render(){
+  $('note').value = draft.v['note.' + current] ?? '';
   document.body.classList.toggle('b', current === 'B');
   document.querySelectorAll('.tabs button').forEach(b => {
     b.classList.toggle('on', b.dataset.s === current);
@@ -149,7 +166,7 @@ function render(){
           <button data-ok="${key}.ok" aria-label="${label} fatta" aria-pressed="${!!draft.v[key+'.ok']}">✓</button></div>`;
       }
     });
-    return `<article class="ex"><h2>${e.name}</h2><p>Tocca ✓ per confermare ogni serie fatta.</p>
+    return `<article class="ex"><h2>${e.name}</h2><p>Tocca ✓ per confermare ogni serie fatta.</p>${tip(e)}
       ${rows}<button class="rest" data-rest="${e.id}">Avvia recupero (${e.rest} s)</button></article>`;
   }).join('');
 }
@@ -173,20 +190,24 @@ function save(){
     if (sets.some(s => s.w !== null || s.r !== null)) data[e.id] = sets;
   });
   if (!Object.keys(data).length) { $('msg').textContent = 'Conferma con ✓ almeno una serie prima di salvare.'; return; }
-  const rec = {date: today(), session: current, data};
+  const times = Object.entries(draft.t || {})
+    .filter(([k]) => PLANS[current].some(e => k.startsWith(e.id + '.'))).map(([, t]) => t);
+  const min = times.length > 1 ? Math.round((Math.max(...times) - Math.min(...times)) / 60000) || null : null;
+  const rec = {date: today(), session: current, data, min, note: $('note').value.trim()};
   const next = history.filter(h => !(h.date === rec.date && h.session === current));
   next.push(rec);
   if (!store('gym-history', next)) return;
   history = next;
   $('msg').textContent = 'Progressi salvati ✓';
-  renderLog(); drawChart();
+  render(); renderLog(); drawChart();
 }
 
 let showAll = false;
 function renderLog(){
   const list = [...history].reverse();
   $('log').innerHTML = (showAll ? list : list.slice(0, 8)).map(h => `<details>
-    <summary>${fmtDate(h.date)}, sessione ${h.session}</summary>
+    <summary>${fmtDate(h.date)}, sessione ${h.session}${h.min ? ', ' + h.min + ' min' : ''}</summary>
+    ${h.note ? `<p><i>${esc(h.note)}</i></p>` : ''}
     ${Object.entries(h.data).map(([id, sets]) => {
       const e = ALL.find(x => x.id === id);
       return `<p><b>${e.name}</b><br>${sets.filter(s => s.w !== null || s.r !== null)
@@ -201,28 +222,30 @@ function drawChart(){
   if (!window.Chart) { $('empty').textContent = 'Grafico non disponibile: controlla la connessione e ricarica.'; return; }
   const id = $('pick').value, m = $('metric').value;
   const max = a => a.length ? Math.max(...a) : null;
-  const points = history.filter(h => h.data[id]).map(h => {
-    const sets = h.data[id];
+  const ses = PLANS.A.some(e => e.id === id) ? 'A' : 'B';
+  const points = history.filter(h => m === 'd' ? h.session === ses : h.data[id]).map(h => {
+    const sets = h.data[id] || [];
     const w = max(sets.filter(s => s.w !== null).map(s => s.w));
     const vol = sets.reduce((a, s) => a + (s.w || 0) * (s.r || 0), 0);
     const rpe = sets.filter(s => s.e != null).map(s => 10 - s.e);
-    return {d: fmtDate(h.date), w, v: vol || null,
+    return {note: h.note || '', min: h.min || null, d: fmtDate(h.date), w, v: vol || null,
       e: rpe.length ? +(rpe.reduce((a, b) => a + b) / rpe.length).toFixed(1) : null};
-  }).filter(p => p[m] !== null);
+  }).filter(p => (m === 'd' ? p.min : p[m]) !== null);
   const notes = {w:'Peso massimo di ogni allenamento (kg).', v:'Somma di peso × ripetizioni di tutte le serie.',
-    e:'RPE stimato (10 − RIR, giallo) e peso massimo (blu).'};
+    e:'RPE stimato (10 − RIR, giallo) e peso massimo (blu).',
+    d:`Minuti dalla prima all’ultima serie confermata, sessione ${ses}.`};
   $('empty').textContent = points.length ? notes[m] : 'Ancora nessun dato per questo grafico.';
   const line = (key, color, axis) => ({data: points.map(p => p[key]), borderColor: color, backgroundColor: color, pointRadius: 5, yAxisID: axis});
   const axis = extra => ({ticks: {color: '#9aa4b2'}, grid: {color: '#353c47'}, grace: '10%', ...extra});
   const scales = {x: axis(), y: axis()};
-  const sets = [line(m, '#ffd43b', 'y')];
+  const sets = [line(m === 'd' ? 'min' : m, '#ffd43b', 'y')];
   if (m === 'e') {
     scales.y1 = axis({position: 'right', grid: {display: false}});
     sets.push(line('w', '#4c9dff', 'y1'));
   }
   chart?.destroy();
   chart = new Chart($('chart'), {type: 'line', data: {labels: points.map(p => p.d), datasets: sets},
-    options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}}, scales}});
+    options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {footer: i => points[i[0].dataIndex].note}}}, scales}});
 }
 
 async function exportData(){
@@ -246,7 +269,7 @@ async function importData(file){
       PLANS[h.session].forEach(e => {
         if (h.data[e.id]) data[e.id] = h.data[e.id].map(s => ({w: num(s.w), r: num(s.r), e: num(s.e)}));
       });
-      return {date: h.date, session: h.session, data};
+      return {date: h.date, session: h.session, data, min: num(h.min), note: String(h.note || '').slice(0, 300)};
     });
     const map = new Map([...history, ...clean].map(h => [h.date + h.session, h]));
     const next = [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
@@ -299,6 +322,11 @@ document.querySelector('.tabs').onclick = ev => {
 };
 function setDraft(key, value){
   draft.v[key] = value;
+  if (key.endsWith('.ok')) {
+    // orario della prima conferma di ogni serie
+    draft.t ||= {};
+    if (value) draft.t[key] ||= Date.now(); else delete draft.t[key];
+  }
   store('gym-draft', draft);
 }
 $('list').oninput = ev => {
@@ -322,6 +350,7 @@ $('list').onclick = ev => {
 $('add').onclick = () => { end = Math.max(end, Date.now()) + 15000; run(); };
 $('stop').onclick = () => { document.body.classList.remove('warn'); clearInterval(tick); $('timer').hidden = true; lock?.release(); };
 $('save').onclick = save;
+$('note').oninput = ev => setDraft('note.' + current, ev.target.value);
 $('pick').innerHTML = ['A','B'].map(k => `<optgroup label="Sessione ${k}">${
   PLANS[k].map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</optgroup>`).join('');
 $('pick').onchange = $('metric').onchange = drawChart;
