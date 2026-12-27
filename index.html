@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14171c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>La mia scheda</title>
+<title>PRIMAL GYM</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#14171c;--card:#1f242c;--line:#353c47;--txt:#f1f3f5;--mute:#9aa4b2;--acc:#ff5a4f}
@@ -13,7 +13,7 @@ body.b{--acc:#4c9dff}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font:16px/1.4 Barlow,system-ui,sans-serif;
   padding:calc(16px + env(safe-area-inset-top)) 14px calc(200px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
-h1{font-size:2rem;font-weight:800;margin-bottom:12px}
+h1{font-size:2.2rem;font-weight:800;letter-spacing:-.5px;text-transform:uppercase;margin-bottom:12px}
 h2{font-size:1.25rem;font-weight:800}
 button,input,select{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:50px}
 button{font-weight:600;cursor:pointer;touch-action:manipulation;padding:0 16px}
@@ -22,15 +22,14 @@ button{font-weight:600;cursor:pointer;touch-action:manipulation;padding:0 16px}
 .tabs button.on,.primary{background:var(--acc);border-color:var(--acc);color:#0d0f12}
 .ex{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border-left:6px solid var(--acc)}
 .ex p,.last{color:var(--mute);font-size:.9rem}
-.set{display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:6px;margin-top:10px}
-.set span{grid-column:1/-1}
+.set{display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:8px;margin-top:20px;align-items:center}
+.set span{grid-column:1/-1;font-size:1.2rem;font-weight:800;color:var(--txt);margin-bottom:2px}
 .set select{margin:0;padding:0 4px}
 .set button{padding:0}
 .set button[aria-pressed=true]{background:#2fbf71;border-color:#2fbf71;color:#0d0f12}
 body.warn{animation:warn .5s infinite alternate}
 @keyframes warn{to{background:#7a1f1f}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.set span{font-size:.9rem}
 input{width:100%;text-align:center;background:var(--bg)}
 .rest,.wide{width:100%;margin-top:12px}
 section{margin-top:28px}
@@ -53,7 +52,7 @@ textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;back
 </style>
 </head>
 <body>
-<h1>La mia scheda</h1>
+<h1>PRIMAL GYM</h1>
 <nav class="tabs">
   <button data-s="A">Sessione A</button>
   <button data-s="B">Sessione B</button>
