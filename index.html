@@ -22,7 +22,14 @@ button{font-weight:600;cursor:pointer;touch-action:manipulation;padding:0 16px}
 .tabs button.on,.primary{background:var(--acc);border-color:var(--acc);color:#0d0f12}
 .ex{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border-left:6px solid var(--acc)}
 .ex p,.last{color:var(--mute);font-size:.9rem}
-.set{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;align-items:center;margin-top:8px}
+.set{display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:6px;margin-top:10px}
+.set span{grid-column:1/-1}
+.set select{margin:0;padding:0 4px}
+.set button{padding:0}
+.set button[aria-pressed=true]{background:#2fbf71;border-color:#2fbf71;color:#0d0f12}
+body.warn{animation:warn .5s infinite alternate}
+@keyframes warn{to{background:#7a1f1f}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .set span{font-size:.9rem}
 input{width:100%;text-align:center;background:var(--bg)}
 .rest,.wide{width:100%;margin-top:12px}
@@ -39,7 +46,7 @@ summary{font-weight:600;min-height:32px}
 #timer div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 #timer.done{background:#1f9d55;animation:flash .5s 8 alternate}
 @keyframes flash{to{background:#ffd43b;color:#111}}
-@media (prefers-reduced-motion:reduce){#timer.done{animation:none}}
+@media (prefers-reduced-motion:reduce){#timer.done,body.warn{animation:none}body.warn{background:#4a1a1a}}
 </style>
 </head>
 <body>
@@ -55,6 +62,11 @@ summary{font-weight:600;min-height:32px}
 <section>
   <h2>Analisi progressi</h2>
   <select id="pick" aria-label="Esercizio"></select>
+  <select id="metric" aria-label="Tipo di grafico">
+    <option value="w">Peso massimo</option>
+    <option value="v">Volume totale (kg × rip)</option>
+    <option value="e">Sforzo percepito e carico</option>
+  </select>
   <div class="chart"><canvas id="chart"></canvas></div>
   <p class="last" id="empty"></p>
 </section>
@@ -62,6 +74,9 @@ summary{font-weight:600;min-height:32px}
 <section>
   <h2>Storico</h2>
   <div id="log"></div>
+  <button class="wide" id="more"></button>
+  <div class="two"><button id="exp">Esporta backup</button><button id="imp">Importa backup</button></div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
 </section>
 
 <div id="timer" hidden>
@@ -111,27 +126,30 @@ if (draft.date !== today()) draft = {date: today(), v: {}};
 let current = load('gym-tab', 'A');
 
 function render(){
-  document.body.className = current === 'B' ? 'b' : '';
+  document.body.classList.toggle('b', current === 'B');
   document.querySelectorAll('.tabs button').forEach(b => {
     b.classList.toggle('on', b.dataset.s === current);
     b.setAttribute('aria-pressed', b.dataset.s === current);
   });
   $('list').innerHTML = PLANS[current].map(e => {
-    const prev = [...history].reverse().find(h => h.data[e.id]);
     let n = 0, rows = '';
     e.s.forEach(([count, goal]) => {
       for (let i = 0; i < count; i++, n++) {
-        const p = prev?.data[e.id][n] || {};
-        const field = (f, label, mode) => {
-          const key = `${e.id}.${n}.${f}`;
-          return `<input data-k="${key}" inputmode="${mode}" aria-label="${e.name}, serie ${n+1}, ${label}"
-            placeholder="${p[f] ?? label}" value="${draft.v[key] ?? ''}">`;
-        };
-        rows += `<div class="set"><span>${n+1}. ${goal}</span>${field('w','kg','decimal')}${field('r', e.unit || 'rip','numeric')}</div>`;
+        // ultimo valore registrato per questa serie
+        const h = [...history].reverse().find(h => h.data[e.id]?.[n] && (h.data[e.id][n].w !== null || h.data[e.id][n].r !== null));
+        const last = h?.data[e.id][n] || {};
+        const key = `${e.id}.${n}`;
+        const label = `${e.name}, serie ${n+1}`;
+        const field = (f, name, mode) => `<input data-k="${key}.${f}" inputmode="${mode}" aria-label="${label}, ${name}"
+            placeholder="${name}" value="${draft.v[key+'.'+f] ?? last[f] ?? ''}">`;
+        const rir = draft.v[key+'.e'] ?? '';
+        rows += `<div class="set"><span>${n+1}. ${goal}</span>${field('w','kg','decimal')}${field('r', e.unit || 'rip','numeric')}
+          <select data-k="${key}.e" aria-label="${label}, RIR effettivo"><option value="">RIR</option>${
+          [0,1,2,3,4].map(v => `<option value="${v}" ${String(v) === rir ? 'selected' : ''}>RIR ${v}${v === 4 ? '+' : ''}</option>`).join('')}</select>
+          <button data-ok="${key}.ok" aria-label="${label} fatta" aria-pressed="${!!draft.v[key+'.ok']}">✓</button></div>`;
       }
     });
-    return `<article class="ex"><h2>${e.name}</h2>
-      <p>${prev ? 'In grigio i valori del ' + fmtDate(prev.date) : 'Prima volta: inserisci i tuoi valori'}</p>
+    return `<article class="ex"><h2>${e.name}</h2><p>Tocca ✓ per confermare ogni serie fatta.</p>
       ${rows}<button class="rest" data-rest="${e.id}">Avvia recupero (${e.rest} s)</button></article>`;
   }).join('');
 }
@@ -145,14 +163,17 @@ function save(){
   const data = {};
   PLANS[current].forEach(e => {
     const total = e.s.reduce((a, g) => a + g[0], 0);
-    const sets = Array.from({length: total}, (_, n) => ({
-      w: num(draft.v[`${e.id}.${n}.w`]), r: num(draft.v[`${e.id}.${n}.r`])
-    }));
+    const sets = Array.from({length: total}, (_, n) => {
+      const k = `${e.id}.${n}`;
+      if (!draft.v[k+'.ok']) return {w:null, r:null, e:null};
+      // legge ciò che si vede, compresi i valori pre-compilati
+      const val = f => num(document.querySelector(`[data-k="${k}.${f}"]`).value);
+      return {w: val('w'), r: val('r'), e: val('e')};
+    });
     if (sets.some(s => s.w !== null || s.r !== null)) data[e.id] = sets;
   });
-  if (!Object.keys(data).length) { $('msg').textContent = 'Inserisci almeno un valore prima di salvare.'; return; }
+  if (!Object.keys(data).length) { $('msg').textContent = 'Conferma con ✓ almeno una serie prima di salvare.'; return; }
   const rec = {date: today(), session: current, data};
-  // Un solo record al giorno per sessione: salvare di nuovo lo aggiorna
   const next = history.filter(h => !(h.date === rec.date && h.session === current));
   next.push(rec);
   if (!store('gym-history', next)) return;
@@ -161,32 +182,79 @@ function save(){
   renderLog(); drawChart();
 }
 
+let showAll = false;
 function renderLog(){
-  $('log').innerHTML = [...history].reverse().map(h => `<details>
+  const list = [...history].reverse();
+  $('log').innerHTML = (showAll ? list : list.slice(0, 8)).map(h => `<details>
     <summary>${fmtDate(h.date)}, sessione ${h.session}</summary>
     ${Object.entries(h.data).map(([id, sets]) => {
       const e = ALL.find(x => x.id === id);
-      return `<p><b>${e.name}</b><br>${sets.map(s => `${s.w ?? '–'} kg × ${s.r ?? '–'} ${e.unit || ''}`).join(', ')}</p>`;
+      return `<p><b>${e.name}</b><br>${sets.filter(s => s.w !== null || s.r !== null)
+        .map(s => `${s.w ?? '–'} kg × ${s.r ?? '–'} ${e.unit || ''}${s.e != null ? ' (RIR ' + s.e + ')' : ''}`).join(', ')}</p>`;
     }).join('')}</details>`).join('') || '<p class="last">Nessun allenamento salvato.</p>';
+  $('more').hidden = list.length <= 8;
+  $('more').textContent = showAll ? 'Mostra solo i recenti' : `Mostra tutti (${list.length})`;
 }
 
 let chart;
 function drawChart(){
-  const id = $('pick').value;
-  const points = history.filter(h => h.data[id])
-    .map(h => ({d: fmtDate(h.date), w: Math.max(...h.data[id].map(s => s.w ?? -1))}))
-    .filter(p => p.w >= 0);
   if (!window.Chart) { $('empty').textContent = 'Grafico non disponibile: controlla la connessione e ricarica.'; return; }
-  $('empty').textContent = points.length ? 'Peso massimo usato in ogni allenamento (kg).' : 'Salva un allenamento con il peso per vedere il grafico.';
+  const id = $('pick').value, m = $('metric').value;
+  const max = a => a.length ? Math.max(...a) : null;
+  const points = history.filter(h => h.data[id]).map(h => {
+    const sets = h.data[id];
+    const w = max(sets.filter(s => s.w !== null).map(s => s.w));
+    const vol = sets.reduce((a, s) => a + (s.w || 0) * (s.r || 0), 0);
+    const rpe = sets.filter(s => s.e != null).map(s => 10 - s.e);
+    return {d: fmtDate(h.date), w, v: vol || null,
+      e: rpe.length ? +(rpe.reduce((a, b) => a + b) / rpe.length).toFixed(1) : null};
+  }).filter(p => p[m] !== null);
+  const notes = {w:'Peso massimo di ogni allenamento (kg).', v:'Somma di peso × ripetizioni di tutte le serie.',
+    e:'RPE stimato (10 − RIR, giallo) e peso massimo (blu).'};
+  $('empty').textContent = points.length ? notes[m] : 'Ancora nessun dato per questo grafico.';
+  const line = (key, color, axis) => ({data: points.map(p => p[key]), borderColor: color, backgroundColor: color, pointRadius: 5, yAxisID: axis});
+  const axis = extra => ({ticks: {color: '#9aa4b2'}, grid: {color: '#353c47'}, grace: '10%', ...extra});
+  const scales = {x: axis(), y: axis()};
+  const sets = [line(m, '#ffd43b', 'y')];
+  if (m === 'e') {
+    scales.y1 = axis({position: 'right', grid: {display: false}});
+    sets.push(line('w', '#4c9dff', 'y1'));
+  }
   chart?.destroy();
-  chart = new Chart($('chart'), {
-    type: 'line',
-    data: {labels: points.map(p => p.d), datasets: [{data: points.map(p => p.w),
-      borderColor: '#ffd43b', backgroundColor: '#ffd43b', borderWidth: 3, pointRadius: 5}]},
-    options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}},
-      scales: {x: {ticks: {color: '#9aa4b2'}, grid: {color: '#353c47'}},
-               y: {ticks: {color: '#9aa4b2'}, grid: {color: '#353c47'}, grace: '10%'}}}
-  });
+  chart = new Chart($('chart'), {type: 'line', data: {labels: points.map(p => p.d), datasets: sets},
+    options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}}, scales}});
+}
+
+async function exportData(){
+  const file = new File([JSON.stringify(history)], `scheda-backup-${today()}.json`, {type: 'application/json'});
+  if (navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file]}); return; }
+    catch (err) { if (err.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  a.click();
+}
+
+// Accetta solo dati ben formati; a parità di giorno e sessione vince il backup
+async function importData(file){
+  try {
+    const clean = JSON.parse(await file.text()).map(h => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(h.date) || !PLANS[h.session]) throw 0;
+      const data = {};
+      PLANS[h.session].forEach(e => {
+        if (h.data[e.id]) data[e.id] = h.data[e.id].map(s => ({w: num(s.w), r: num(s.r), e: num(s.e)}));
+      });
+      return {date: h.date, session: h.session, data};
+    });
+    const map = new Map([...history, ...clean].map(h => [h.date + h.session, h]));
+    const next = [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+    if (!store('gym-history', next)) return;
+    history = next;
+    render(); renderLog(); drawChart();
+    $('msg').textContent = 'Backup importato ✓';
+  } catch { $('msg').textContent = 'File non valido: scegli un backup esportato da questa app.'; }
 }
 
 // Timer basato sull'orario di fine: resta preciso anche se il browser va in background
@@ -208,14 +276,16 @@ function run(){
 function update(){
   const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
   $('time').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  document.body.classList.toggle('warn', left > 0 && left <= 5);
   if (left) return;
   clearInterval(tick);
   $('time').textContent = 'Vai!';
   $('timer').classList.add('done');
   navigator.vibrate?.([400, 150, 400, 150, 400]);
-  if (audio) [0, .3, .6].forEach(t => {
+  if (audio) [0, .25, .5, .75, 1].forEach(t => {
     const o = audio.createOscillator();
-    o.frequency.value = 880;
+    o.type = 'square';
+    o.frequency.value = 1200;
     o.connect(audio.destination);
     o.start(audio.currentTime + t);
     o.stop(audio.currentTime + t + .18);
@@ -227,20 +297,38 @@ document.querySelector('.tabs').onclick = ev => {
   const s = ev.target.dataset.s;
   if (s) { current = s; store('gym-tab', s); $('msg').textContent = ''; render(); }
 };
-$('list').oninput = ev => {
-  draft.v[ev.target.dataset.k] = ev.target.value.replace(/[^\d.,]/g, '');
+function setDraft(key, value){
+  draft.v[key] = value;
   store('gym-draft', draft);
+}
+$('list').oninput = ev => {
+  const k = ev.target.dataset.k;
+  if (!k) return;
+  if (ev.target.tagName === 'INPUT') ev.target.value = ev.target.value.replace(/[^\d.,]/g, '');
+  setDraft(k, ev.target.value);
+  // modificare una serie la segna come fatta
+  const ok = ev.target.parentElement.querySelector('[data-ok]');
+  ok.setAttribute('aria-pressed', true);
+  setDraft(ok.dataset.ok, true);
 };
 $('list').onclick = ev => {
-  const id = ev.target.dataset.rest;
-  if (id) startTimer(ALL.find(e => e.id === id));
+  const {rest, ok} = ev.target.dataset;
+  if (rest) startTimer(ALL.find(e => e.id === rest));
+  if (ok) {
+    setDraft(ok, !draft.v[ok]);
+    ev.target.setAttribute('aria-pressed', draft.v[ok]);
+  }
 };
 $('add').onclick = () => { end = Math.max(end, Date.now()) + 15000; run(); };
-$('stop').onclick = () => { clearInterval(tick); $('timer').hidden = true; lock?.release(); };
+$('stop').onclick = () => { document.body.classList.remove('warn'); clearInterval(tick); $('timer').hidden = true; lock?.release(); };
 $('save').onclick = save;
 $('pick').innerHTML = ['A','B'].map(k => `<optgroup label="Sessione ${k}">${
   PLANS[k].map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</optgroup>`).join('');
-$('pick').onchange = drawChart;
+$('pick').onchange = $('metric').onchange = drawChart;
+$('more').onclick = () => { showAll = !showAll; renderLog(); };
+$('exp').onclick = exportData;
+$('imp').onclick = () => $('file').click();
+$('file').onchange = ev => { if (ev.target.files[0]) importData(ev.target.files[0]); ev.target.value = ''; };
 
 render(); renderLog(); drawChart();
 </script>
