@@ -49,6 +49,7 @@ summary{font-weight:600;min-height:32px}
 @media (prefers-reduced-motion:reduce){#timer.done,body.warn{animation:none}body.warn{background:#4a1a1a}}
 textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .ex .tip{color:#ffd43b;font-weight:600}
+#alert p{border:2px solid #ffd43b;border-radius:12px;padding:12px;margin-bottom:8px;font-weight:600}
 </style>
 </head>
 <body>
@@ -57,6 +58,7 @@ textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;back
   <button data-s="A">Sessione A</button>
   <button data-s="B">Sessione B</button>
 </nav>
+<div id="alert" role="status"></div>
 <main id="list"></main>
 <textarea id="note" rows="2" maxlength="300" aria-label="Nota sulla sessione" placeholder="Nota (es. dormito male, dolore al polso)"></textarea>
 <button class="primary wide" id="save">Salva progressi</button>
@@ -73,6 +75,7 @@ textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;back
   </select>
   <div class="chart"><canvas id="chart"></canvas></div>
   <p class="last" id="empty"></p>
+  <p id="score"></p>
 </section>
 
 <section>
@@ -141,6 +144,49 @@ function tip(e){
   return `<p class="tip">📈 Suggerimento: ${what}.</p>`;
 }
 
+// 1RM stimato (Epley), con ripetizioni fino a cedimento = fatte + RIR
+function oneRM(set){
+  if (!set.w || !set.r || set.e == null) return null;
+  const reps = set.r + set.e;
+  return reps <= 12 ? set.w * (1 + reps / 30) : null;
+}
+const volume = sets => sets.reduce((a, s) => a + (s.w || 0) * (s.r || 0), 0);
+
+// 100 meno la variazione media (%) del volume tra sessioni consecutive, sulle ultime 6
+function consistency(id){
+  const v = history.filter(h => h.data[id]).map(h => volume(h.data[id])).filter(Boolean).slice(-6);
+  if (v.length < 3) return 'Consistenza: servono almeno 3 sessioni con peso e ripetizioni.';
+  const change = v.slice(1).reduce((a, x, i) => a + Math.abs(x - v[i]) / v[i], 0) / (v.length - 1);
+  return `Consistenza del volume: ${Math.max(1, Math.round(100 - change * 100))}/100`;
+}
+
+function fatigue(){
+  const last = history.at(-1);
+  if (!last || Date.now() - new Date(last.date) > 14 * 864e5) return '';
+  const top = sets => Math.max(...sets.map(s => s.w || 0));
+  const rpe = sets => {
+    const a = sets.filter(s => s.e != null);
+    return a.length ? a.reduce((t, s) => t + 10 - s.e, 0) / a.length : null;
+  };
+  // 1: almeno 2 esercizi con sforzo salito di 1 punto senza aumento di carico
+  const harder = ALL.filter(e => {
+    const [a, b] = history.filter(h => h.data[e.id]).slice(-2).map(h => h.data[e.id]);
+    return b && rpe(a) !== null && rpe(b) !== null && top(b) <= top(a) && rpe(b) - rpe(a) >= 1;
+  }).length >= 2;
+  // 2: durata oltre il 20% in più della media delle precedenti
+  const times = history.filter(h => h.session === last.session && h.min).slice(-4).map(h => h.min);
+  const now = times.pop();
+  const longer = last.min && times.length >= 2 && now > 1.2 * times.reduce((a, b) => a + b) / times.length;
+  // 3: parole chiave nelle ultime due note
+  const notes = history.slice(-2).map(h => h.note || '').join('. ').toLowerCase()
+    .replace(/(nessun|niente|senza|non)\s+\S+/g, '');
+  const tired = /dolor|stanc|esaust|affatic|spossat|dormito (male|poco)/.test(notes);
+  const found = [harder && 'sforzo in aumento', longer && 'sessione più lunga', tired && 'note di stanchezza o dolore'].filter(Boolean);
+  let out = found.length >= 2 ? `<p>⚠️ Possibile affaticamento (${found.join(', ')}). Valuta una settimana di scarico.</p>` : '';
+  if (/dolor/.test(notes)) out += '<p>Hai annotato un dolore: non allenarti sopra al dolore. Se persiste o è forte, fallo valutare da un medico o fisioterapista.</p>';
+  return out;
+}
+
 function render(){
   $('note').value = draft.v['note.' + current] ?? '';
   document.body.classList.toggle('b', current === 'B');
@@ -204,6 +250,7 @@ function save(){
 
 let showAll = false;
 function renderLog(){
+  $('alert').innerHTML = fatigue();
   const list = [...history].reverse();
   $('log').innerHTML = (showAll ? list : list.slice(0, 8)).map(h => `<details>
     <summary>${fmtDate(h.date)}, sessione ${h.session}${h.min ? ', ' + h.min + ' min' : ''}</summary>
@@ -226,12 +273,13 @@ function drawChart(){
   const points = history.filter(h => m === 'd' ? h.session === ses : h.data[id]).map(h => {
     const sets = h.data[id] || [];
     const w = max(sets.filter(s => s.w !== null).map(s => s.w));
-    const vol = sets.reduce((a, s) => a + (s.w || 0) * (s.r || 0), 0);
+    const vol = volume(sets);
+    const rm = max(sets.map(oneRM).filter(x => x !== null));
     const rpe = sets.filter(s => s.e != null).map(s => 10 - s.e);
-    return {note: h.note || '', min: h.min || null, d: fmtDate(h.date), w, v: vol || null,
+    return {rm: rm && +rm.toFixed(1), note: h.note || '', min: h.min || null, d: fmtDate(h.date), w, v: vol || null,
       e: rpe.length ? +(rpe.reduce((a, b) => a + b) / rpe.length).toFixed(1) : null};
   }).filter(p => (m === 'd' ? p.min : p[m]) !== null);
-  const notes = {w:'Peso massimo di ogni allenamento (kg).', v:'Somma di peso × ripetizioni di tutte le serie.',
+  const notes = {w:'Giallo: peso massimo. Verde tratteggiato: 1RM stimato (serve il RIR, fino a 12 ripetizioni totali).', v:'Somma di peso × ripetizioni di tutte le serie.',
     e:'RPE stimato (10 − RIR, giallo) e peso massimo (blu).',
     d:`Minuti dalla prima all’ultima serie confermata, sessione ${ses}.`};
   $('empty').textContent = points.length ? notes[m] : 'Ancora nessun dato per questo grafico.';
@@ -243,6 +291,8 @@ function drawChart(){
     scales.y1 = axis({position: 'right', grid: {display: false}});
     sets.push(line('w', '#4c9dff', 'y1'));
   }
+  if (m === 'w') sets.push({...line('rm', '#2fbf71', 'y'), borderDash: [6, 5], spanGaps: true});
+  $('score').textContent = consistency(id);
   chart?.destroy();
   chart = new Chart($('chart'), {type: 'line', data: {labels: points.map(p => p.d), datasets: sets},
     options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {footer: i => points[i[0].dataIndex].note}}}, scales}});
