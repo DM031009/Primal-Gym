@@ -8,7 +8,7 @@
 <title>PRIMAL GYM</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#14171c;--card:#1f242c;--line:#353c47;--txt:#f1f3f5;--mute:#9aa4b2;--acc:#ff5a4f}
+:root{color-scheme:dark;--bg:#000;--card:#15181d;--line:#6b7585;--txt:#fff;--mute:#c5ccd6;--acc:#ff5a4f}
 body.b{--acc:#4c9dff}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font:16px/1.4 Barlow,system-ui,sans-serif;
@@ -49,6 +49,11 @@ summary{font-weight:600;min-height:32px}
 textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .ex .tip{color:#ffd43b;font-weight:600}
 #alert p{border:2px solid #ffd43b;border-radius:12px;padding:12px;margin-bottom:8px;font-weight:600}
+.set small{display:block;color:#ffd43b;font-size:.85rem}
+#report{display:none}
+@media print{:root{color-scheme:light}body{background:#fff;color:#000;padding:0}body>*{display:none!important}body>#report{display:block!important}
+#report table{width:100%;border-collapse:collapse;margin:12px 0}#report td,#report th{border:1px solid #999;padding:4px;text-align:left}
+#report i{display:block;height:10px;background:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -59,6 +64,7 @@ textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;back
 </nav>
 <div id="alert" role="status"></div>
 <main id="list"></main>
+<select id="energy" aria-label="Energia di oggi"><option value="">Energia di oggi (1-5)</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
 <textarea id="note" rows="2" maxlength="300" aria-label="Nota sulla sessione" placeholder="Nota (es. dormito male, dolore al polso)"></textarea>
 <button class="primary wide" id="save">Salva progressi</button>
 <div id="msg" role="status"></div>
@@ -81,9 +87,12 @@ textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;back
   <h2>Storico</h2>
   <div id="log"></div>
   <button class="wide" id="more"></button>
+  <div class="two"><button id="pdf">Report mensile (PDF)</button><button id="ai">Copia dati per l'IA</button></div>
   <div class="two"><button id="exp">Esporta backup</button><button id="imp">Importa backup</button></div>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </section>
+
+<div id="report"></div>
 
 <div id="timer" hidden>
   <div id="tname"></div>
@@ -133,16 +142,6 @@ let current = load('gym-tab', 'A');
 
 const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
-// Ultime due volte: tutte le serie valutate a RIR 3 o più, senza aumento di carico nel frattempo
-function tip(e){
-  const last = history.filter(h => h.data[e.id]).slice(-2).map(h => h.data[e.id].filter(s => s.w !== null || s.r !== null));
-  if (last.length < 2 || !last.every(sets => sets.length && sets.every(s => s.e >= 3))) return '';
-  const [a, b] = last.map(sets => Math.max(...sets.map(s => s.w || 0)));
-  if (b > a) return '';
-  const what = b ? 'aumenta il carico di 1-2 kg' : 'aumenta le ripetizioni o rendi l’esercizio più difficile';
-  return `<p class="tip">📈 Suggerimento: ${what}.</p>`;
-}
-
 // 1RM stimato (Epley), con ripetizioni fino a cedimento = fatte + RIR
 function oneRM(set){
   if (!set.w || !set.r || set.e == null) return null;
@@ -157,6 +156,27 @@ function consistency(id){
   if (v.length < 3) return 'Consistenza: servono almeno 3 sessioni con peso e ripetizioni.';
   const change = v.slice(1).reduce((a, x, i) => a + Math.abs(x - v[i]) / v[i], 0) / (v.length - 1);
   return `Consistenza del volume: ${Math.max(1, Math.round(100 - change * 100))}/100`;
+}
+
+// Plateau: volume entro il 3% nelle ultime 3 sessioni
+function trend(id){
+  const v = history.filter(h => h.data[id]).map(h => volume(h.data[id])).filter(Boolean).slice(-3);
+  if (v.length < 3) return '';
+  if ((Math.max(...v) - Math.min(...v)) / Math.min(...v) <= .03) return 'Volume stabile da 3 allenamenti: valuta un piccolo aumento o uno scarico.';
+  const d = Math.round((v[2] / v[0] - 1) * 100);
+  return `Volume nelle ultime 3 sessioni: ${d > 0 ? '+' : ''}${d}%.`;
+}
+
+// Volume di ogni sessione rispetto alla media della stessa scheda, per livello di energia
+function energyText(){
+  const total = h => Object.values(h.data).reduce((a, x) => a + volume(x), 0);
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const rel = f => history.filter(h => h.energy && f(h.energy) && total(h))
+    .map(h => total(h) / avg(history.filter(x => x.session === h.session).map(total).filter(Boolean)));
+  const hi = rel(x => x >= 4), lo = rel(x => x <= 2);
+  if (hi.length < 3 || lo.length < 3) return 'Energia: servono almeno 3 sessioni con energia 4-5 e 3 con 1-2 per un confronto.';
+  const d = Math.round((avg(hi) / avg(lo) - 1) * 100);
+  return `Con energia 4-5 il volume è ${d >= 0 ? '+' : ''}${d}% rispetto a energia 1-2.`;
 }
 
 function fatigue(){
@@ -180,14 +200,19 @@ function fatigue(){
   const notes = history.slice(-2).map(h => h.note || '').join('. ').toLowerCase()
     .replace(/(nessun|niente|senza|non)\s+\S+/g, '');
   const tired = /dolor|stanc|esaust|affatic|spossat|dormito (male|poco)/.test(notes);
-  const found = [harder && 'sforzo in aumento', longer && 'sessione più lunga', tired && 'note di stanchezza o dolore'].filter(Boolean);
-  let out = found.length >= 2 ? `<p>⚠️ Possibile affaticamento (${found.join(', ')}). Valuta una settimana di scarico.</p>` : '';
+  const dropping = ALL.filter(e => {
+    const v = history.filter(h => h.data[e.id]).slice(-3).map(h => volume(h.data[e.id]));
+    return v.length === 3 && v[0] && v[1] < v[0] * .95 && v[2] < v[1] * .95;
+  }).length >= 2;
+  const found = [dropping && 'volume in calo', harder && 'sforzo in aumento', longer && 'sessione più lunga', tired && 'note di stanchezza o dolore'].filter(Boolean);
+  let out = found.length >= 2 || dropping ? `<p>⚠️ Possibile affaticamento (${found.join(', ')}). Valuta una settimana di scarico.</p>` : '';
   if (/dolor/.test(notes)) out += '<p>Hai annotato un dolore: non allenarti sopra al dolore. Se persiste o è forte, fallo valutare da un medico o fisioterapista.</p>';
   return out;
 }
 
 function render(){
   $('note').value = draft.v['note.' + current] ?? '';
+  $('energy').value = draft.v['en.' + current] ?? '';
   document.body.classList.toggle('b', current === 'B');
   document.querySelectorAll('.tabs button').forEach(b => {
     b.classList.toggle('on', b.dataset.s === current);
@@ -203,15 +228,17 @@ function render(){
         const key = `${e.id}.${n}`;
         const label = `${e.name}, serie ${n+1}`;
         const field = (f, name, mode) => `<input data-k="${key}.${f}" inputmode="${mode}" aria-label="${label}, ${name}"
-            placeholder="${name}" value="${draft.v[key+'.'+f] ?? last[f] ?? ''}">`;
+            placeholder="${name}" value="${draft.v[key+'.'+f] ?? shown[f] ?? ''}">`;
         const rir = draft.v[key+'.e'] ?? '';
-        rows += `<div class="set"><span>${n+1}. ${goal}</span>${field('w','kg','decimal')}${field('r', e.unit || 'rip','numeric')}
+        const up = last.w && last.e >= 3 && h.date !== today();
+        const shown = up ? {...last, w: last.w + 1} : last;
+        rows += `<div class="set"><span>${n+1}. ${goal}${up ? `<small>📈 Proposto +1 kg (prima ${last.w} kg)</small>` : ''}</span>${field('w','kg','decimal')}${field('r', e.unit || 'rip','numeric')}
           <select data-k="${key}.e" aria-label="${label}, RIR effettivo"><option value="">RIR</option>${
           [0,1,2,3,4].map(v => `<option value="${v}" ${String(v) === rir ? 'selected' : ''}>RIR ${v}${v === 4 ? '+' : ''}</option>`).join('')}</select>
           <button data-ok="${key}.ok" aria-label="${label} fatta" aria-pressed="${!!draft.v[key+'.ok']}">✓</button></div>`;
       }
     });
-    return `<article class="ex"><h2>${e.name}</h2><p>Tocca ✓ per confermare ogni serie fatta.</p>${tip(e)}
+    return `<article class="ex"><h2>${e.name}</h2><p>Tocca ✓ per confermare ogni serie fatta.</p>
       ${rows}<button class="rest" data-rest="${e.id}">Avvia recupero (${e.rest} s)</button></article>`;
   }).join('');
 }
@@ -238,7 +265,7 @@ function save(){
   const times = Object.entries(draft.t || {})
     .filter(([k]) => PLANS[current].some(e => k.startsWith(e.id + '.'))).map(([, t]) => t);
   const min = times.length > 1 ? Math.round((Math.max(...times) - Math.min(...times)) / 60000) || null : null;
-  const rec = {date: today(), session: current, data, min, note: $('note').value.trim()};
+  const rec = {date: today(), session: current, data, min, note: $('note').value.trim(), energy: num($('energy').value)};
   const next = history.filter(h => !(h.date === rec.date && h.session === current));
   next.push(rec);
   if (!store('gym-history', next)) return;
@@ -291,7 +318,7 @@ function drawChart(){
     sets.push(line('w', '#4c9dff', 'y1'));
   }
   if (m === 'w') sets.push({...line('rm', '#2fbf71', 'y'), borderDash: [6, 5], spanGaps: true});
-  $('score').textContent = consistency(id);
+  $('score').innerText = [consistency(id), trend(id), energyText()].filter(Boolean).join('\n');
   chart?.destroy();
   chart = new Chart($('chart'), {type: 'line', data: {labels: points.map(p => p.d), datasets: sets},
     options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {footer: i => points[i[0].dataIndex].note}}}, scales}});
@@ -318,7 +345,7 @@ async function importData(file){
       PLANS[h.session].forEach(e => {
         if (h.data[e.id]) data[e.id] = h.data[e.id].map(s => ({w: num(s.w), r: num(s.r), e: num(s.e)}));
       });
-      return {date: h.date, session: h.session, data, min: num(h.min), note: String(h.note || '').slice(0, 300)};
+      return {date: h.date, session: h.session, data, min: num(h.min), energy: num(h.energy), note: String(h.note || '').slice(0, 300)};
     });
     const map = new Map([...history, ...clean].map(h => [h.date + h.session, h]));
     const next = [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
@@ -327,6 +354,33 @@ async function importData(file){
     render(); renderLog(); drawChart();
     $('msg').textContent = 'Backup importato ✓';
   } catch { $('msg').textContent = 'File non valido: scegli un backup esportato da questa app.'; }
+}
+
+function report(){
+  if (!history.length) { $('msg').textContent = 'Salva almeno un allenamento.'; return; }
+  const month = history.at(-1).date.slice(0, 7);
+  const list = history.filter(h => h.date.startsWith(month));
+  const vols = list.map(h => Object.values(h.data).reduce((a, x) => a + volume(x), 0));
+  const top = Math.max(...vols, 1);
+  const rows = ALL.map(e => {
+    const w = list.filter(h => h.data[e.id]).map(h => Math.max(...h.data[e.id].map(s => s.w || 0)));
+    return w.length ? `<tr><td>${e.name}</td><td>${w[0]}</td><td>${w.at(-1)}</td><td>${Math.max(...w)}</td></tr>` : '';
+  }).join('');
+  $('report').innerHTML = `<h1>PRIMAL GYM</h1><p>Report ${month.split('-').reverse().join('/')}: ${list.length} allenamenti, volume ${Math.round(vols.reduce((a, b) => a + b, 0))} kg</p>
+    <table><tr><th>Esercizio (kg)</th><th>Primo</th><th>Ultimo</th><th>Massimo</th></tr>${rows}</table>
+    <table><tr><th>Data</th><th>Volume (kg)</th><th style="width:55%"></th></tr>${list.map((h, i) =>
+      `<tr><td>${fmtDate(h.date)} ${h.session}</td><td>${Math.round(vols[i])}</td><td><i style="width:${vols[i] / top * 100}%"></i></td></tr>`).join('')}</table>`;
+  window.print();
+}
+
+async function copyForAI(){
+  const lines = history.slice(-6).map(h => `${h.date}, sessione ${h.session}, energia ${h.energy || '?'}/5, nota: ${h.note || '-'}\n` +
+    Object.entries(h.data).map(([id, sets]) => `- ${ALL.find(e => e.id === id).name}: ` +
+      sets.filter(s => s.w !== null || s.r !== null).map(s => `${s.w ?? '-'} kg x ${s.r ?? '-'} (RIR ${s.e ?? '?'})`).join(', ')).join('\n'));
+  try {
+    await navigator.clipboard.writeText(`Questi sono i miei ultimi allenamenti:\n${lines.join('\n')}\n\nLa mia domanda: `);
+    $('msg').textContent = 'Copiato: incollalo nella tua IA e scrivi la domanda.';
+  } catch { $('msg').textContent = 'Copia non riuscita.'; }
 }
 
 // Timer basato sull'orario di fine: resta preciso anche se il browser va in background
@@ -399,6 +453,9 @@ $('list').onclick = ev => {
 $('add').onclick = () => { end = Math.max(end, Date.now()) + 15000; run(); };
 $('stop').onclick = () => { document.body.classList.remove('warn'); clearInterval(tick); $('timer').hidden = true; lock?.release(); };
 $('save').onclick = save;
+$('energy').onchange = ev => setDraft('en.' + current, ev.target.value);
+$('pdf').onclick = report;
+$('ai').onclick = copyForAI;
 $('note').oninput = ev => setDraft('note.' + current, ev.target.value);
 $('pick').innerHTML = ['A','B'].map(k => `<optgroup label="Sessione ${k}">${
   PLANS[k].map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</optgroup>`).join('');
