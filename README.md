@@ -7,9 +7,10 @@ Web app per smartphone che tiene traccia della scheda di allenamento e gestisce 
 - Due schede, **Sessione A** e **Sessione B**
 - Peso, ripetizioni e RIR per ogni serie, pre-compilati con gli ultimi valori (RIR escluso)
 - Timer di recupero (180 s o 75 s), con avviso visivo e sonoro
-- Suggerimento di aumento del carico
 - Grafici: peso massimo con 1RM stimato, volume, sforzo percepito, durata
 - Punteggio di consistenza del volume e avviso di possibile affaticamento
+- Carico proposto (+1 kg) se l'ultima volta la serie era a RIR 3 o più
+- Energia da 1 a 5, trend del volume, report mensile da salvare in PDF e copia dei dati per un assistente IA
 - Note per sessione, storico, esportazione e importazione del backup in JSON
 
 ## Come si usa
