@@ -3,57 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14171c">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>PRIMAL GYM</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#000;--card:#15181d;--line:#6b7585;--txt:#fff;--mute:#c5ccd6;--acc:#ff5a4f}
-body.b{--acc:#4c9dff}
+:root{color-scheme:dark;--bg:#000;--card:#0c0c0c;--line:#5c5c5c;--txt:#fff;--mute:#cfcfcf;--acc:#ff4d00;--hot:#ff3b1f;--ink:#000;--ok:#2fbf71}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font:16px/1.4 Barlow,system-ui,sans-serif;
-  padding:calc(16px + env(safe-area-inset-top)) 14px calc(200px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
-h1{font-size:2.2rem;font-weight:800;letter-spacing:-.5px;text-transform:uppercase;margin-bottom:12px}
-h2{font-size:1.25rem;font-weight:800}
-button,input,select{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:50px}
-button{font-weight:600;cursor:pointer;touch-action:manipulation;padding:0 16px}
-:focus-visible{outline:3px solid var(--acc)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:env(safe-area-inset-top);background:var(--bg);padding:8px 0;z-index:2}
-.tabs button.on,.primary{background:var(--acc);border-color:var(--acc);color:#0d0f12}
-.ex{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;border-left:6px solid var(--acc)}
-.ex p,.last{color:var(--mute);font-size:.9rem}
-.set{display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:8px;margin-top:20px;align-items:center}
-.set span{grid-column:1/-1;font-size:1.2rem;font-weight:800;color:var(--txt);margin-bottom:2px}
-.set select{margin:0;padding:0 4px}
+body{background:var(--bg);color:var(--txt);font:16px/1.3 Barlow,system-ui,sans-serif;font-weight:600;
+  padding:calc(8px + env(safe-area-inset-top)) 8px calc(176px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
+h1{font-size:1.7rem;font-weight:800;letter-spacing:-.4px;text-transform:uppercase;margin-bottom:4px}
+h2{font-size:1.15rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+button,input,select{font:inherit;color:inherit;border-radius:10px;border:3px solid var(--line);background:var(--card);min-height:48px}
+button{font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;padding:0 12px}
+button:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.tabs button.on,.primary{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.rule{color:var(--mute);font-size:.8rem;margin:4px 0 0}
+.ex{background:var(--card);border-radius:12px;padding:10px;margin-top:8px;border:3px solid #222;border-left:8px solid var(--acc)}
+.ex p,.last{color:var(--mute);font-size:.85rem}
+.set{display:grid;grid-template-columns:1fr 1fr 1.15fr 52px;gap:6px;margin-top:10px;align-items:center}
+.set span{grid-column:1/-1;font-size:1rem;font-weight:800;color:var(--txt)}
+.set select{margin:0;padding:0 2px}
 .set button{padding:0}
-.set button[aria-pressed=true]{background:#2fbf71;border-color:#2fbf71;color:#0d0f12}
-body.warn{animation:warn .5s infinite alternate}
-@keyframes warn{to{background:#7a1f1f}}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-input{width:100%;text-align:center;background:var(--bg)}
-.rest,.wide{width:100%;margin-top:12px}
-section{margin-top:28px}
-select{width:100%;padding:0 12px;margin:10px 0}
-.chart{position:relative;height:260px}
-details{background:var(--card);border-radius:12px;padding:12px;margin-top:8px}
-summary{font-weight:600;min-height:32px}
-#msg{text-align:center;min-height:24px;margin-top:8px}
-#timer{position:fixed;left:0;right:0;bottom:0;background:#2a313c;border-top:4px solid var(--acc);
-  padding:12px 14px calc(12px + env(safe-area-inset-bottom));text-align:center;z-index:5;border-radius:20px 20px 0 0}
+.set button[aria-pressed=true],.set.ok [data-ok]{background:var(--ok);border-color:var(--ok);color:var(--ink)}
+input.sug-active,select.sug-active{border-color:var(--acc);color:var(--acc);background:#160800;box-shadow:inset 0 0 0 2px var(--acc),0 0 14px rgba(255,77,0,.55)}
+input.ok,select.ok,.set.ok input,.set.ok select{border-color:var(--ok);color:#fff;background:#04140c;font-weight:800;box-shadow:inset 0 0 0 2px var(--ok),inset 0 0 16px rgba(47,191,113,.35)}
+.set small{display:block;color:var(--acc);font-size:.8rem;font-weight:800}
+body.warn{background:#3a0000}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+input{width:100%;text-align:center;background:#000;font-weight:800;font-size:1.45rem}
+.rest,.wide{width:100%;margin-top:8px}
+section{margin-top:18px}
+select{width:100%;padding:0 10px;margin:6px 0}
+.chart{position:relative;height:220px}
+details{background:var(--card);border:3px solid #2a2a2a;border-radius:10px;padding:8px 10px;margin-top:6px}
+summary{font-weight:800;min-height:40px;display:flex;align-items:center}
+#msg{text-align:center;min-height:20px;margin-top:6px;font-weight:800}
+#timer{position:fixed;left:0;right:0;bottom:0;background:#0a0a0a;border-top:4px solid var(--acc);
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom));text-align:center;z-index:5}
 #timer[hidden]{display:none}
-#time{font-size:4.5rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-#timer div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-#timer.done{background:#1f9d55;animation:flash .5s 8 alternate}
-@keyframes flash{to{background:#ffd43b;color:#111}}
-@media (prefers-reduced-motion:reduce){#timer.done,body.warn{animation:none}body.warn{background:#4a1a1a}}
-textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.ex .tip{color:#ffd43b;font-weight:600}
-#alert p{border:2px solid #ffd43b;border-radius:12px;padding:12px;margin-bottom:8px;font-weight:600}
-.set small{display:block;color:#ffd43b;font-size:.85rem}
+#time{font-size:4.2rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#timer div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#timer.urgent{background:var(--hot);color:#fff}
+#timer.done{background:var(--ok);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+textarea{width:100%;margin-top:8px;padding:10px;font:inherit;font-weight:600;color:inherit;background:#000;border:3px solid var(--line);border-radius:10px;min-height:64px}
+#alert .alert{display:grid;gap:2px;margin:6px 0;padding:10px 12px;border:3px solid #333;border-radius:10px;background:#0a0a0a;font-weight:800}
+#alert .alert strong{font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase}
+#alert .warn{border-color:var(--acc);background:#1a0800;color:#fff}
+#alert .warn strong{color:var(--acc);font-size:1.2rem}
+#alert .crit{border-color:#fff;background:var(--hot);color:#fff}
+#alert .crit strong{color:#fff;font-size:1.35rem}
+#alert .calm strong{color:#fff}
+#velo p{margin-top:4px;font-size:.9rem}
 #report{display:none}
-@media print{:root{color-scheme:light}body{background:#fff;color:#000;padding:0}body>*{display:none!important}body>#report{display:block!important}
-#report table{width:100%;border-collapse:collapse;margin:12px 0}#report td,#report th{border:1px solid #999;padding:4px;text-align:left}
-#report i{display:block;height:10px;background:#333;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;color:#000;padding:0;max-width:none}
+  body>*{display:none!important}
+  body>#report{display:block!important;font:11pt/1.35 Georgia, "Times New Roman", serif}
+  #report h1{font-size:20pt;letter-spacing:.12em;font-weight:700;border-bottom:2px solid #000;margin:0 0 6px;padding-bottom:4px}
+  #report h2{font-size:12pt;margin:14px 0 4px;border-bottom:1px solid #000;font-weight:700}
+  #report p,#report li{margin:0 0 4px}
+  #report .coach{border:1px solid #000;padding:8px 10px;margin:6px 0 8px}
+  #report table{width:100%;border-collapse:collapse;margin:6px 0 10px}
+  #report td,#report th{border-bottom:1px solid #000;padding:3px 6px;text-align:left;background:#fff;color:#000}
+  #report th{font-weight:700}
+  #report .bar{display:block;height:7px;border:1px solid #000;background:#fff}
+  #report .bar i{display:block;height:100%;background:#000}
+  #report .foot{margin-top:10px;font-size:9pt}
+}
 </style>
 </head>
 <body>
@@ -63,10 +84,12 @@ textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;back
   <button data-s="B">Sessione B</button>
 </nav>
 <div id="alert" role="status"></div>
+<button class="primary wide" id="fillall" type="button">Conferma tutti i proposti</button>
+<p class="rule">Arancio = proposto. Tocca il numero per confermarlo. RIR sopra 2 alza il carico, RIR 0–1 tiene i chili e aggiunge una ripetizione.</p>
 <main id="list"></main>
 <select id="energy" aria-label="Energia di oggi"><option value="">Energia di oggi (1-5)</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
 <textarea id="note" rows="2" maxlength="300" aria-label="Nota sulla sessione" placeholder="Nota (es. dormito male, dolore al polso)"></textarea>
-<button class="primary wide" id="save">Salva progressi</button>
+<button class="primary wide" id="save" type="button">Salva progressi</button>
 <div id="msg" role="status"></div>
 
 <section>
@@ -81,14 +104,15 @@ textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;back
   <div class="chart"><canvas id="chart"></canvas></div>
   <p class="last" id="empty"></p>
   <p id="score"></p>
+  <div id="velo"></div>
 </section>
 
 <section>
   <h2>Storico</h2>
   <div id="log"></div>
-  <button class="wide" id="more"></button>
-  <div class="two"><button id="pdf">Report mensile (PDF)</button><button id="ai">Copia dati per l'IA</button></div>
-  <div class="two"><button id="exp">Esporta backup</button><button id="imp">Importa backup</button></div>
+  <button class="wide" id="more" type="button"></button>
+  <div class="two"><button id="pdf" type="button">Report mensile (PDF)</button><button id="ai" type="button">Copia dati per l'IA</button></div>
+  <div class="two"><button id="exp" type="button">Esporta backup</button><button id="imp" type="button">Importa backup</button></div>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </section>
 
@@ -98,15 +122,14 @@ textarea{width:100%;margin-top:16px;padding:12px;font:inherit;color:inherit;back
   <div id="tname"></div>
   <div id="time" role="timer"></div>
   <div>
-    <button id="add">+15 secondi</button>
-    <button id="stop">Chiudi</button>
+    <button id="add" type="button">+15 secondi</button>
+    <button id="stop" type="button">Chiudi</button>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-// s = gruppi di serie: [quante, obiettivo]
 const PLANS = {
   A: [
     {id:'panca', name:'Panca piana manubri', rest:180, s:[[2,'6-8, RIR 2'],[1,'10-12, RIR 1']]},
@@ -134,6 +157,7 @@ function store(k, v){
 }
 const today = () => new Date().toLocaleDateString('sv-SE');
 const fmtDate = d => d.split('-').reverse().join('/');
+const roundHalf = n => Math.round(n * 2) / 2;
 
 let history = load('gym-history', []);
 let draft = load('gym-draft', {});
@@ -142,15 +166,39 @@ let current = load('gym-tab', 'A');
 
 const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
-// 1RM stimato (Epley), con ripetizioni fino a cedimento = fatte + RIR
 function oneRM(set){
   if (!set.w || !set.r || set.e == null) return null;
   const reps = set.r + set.e;
   return reps <= 12 ? set.w * (1 + reps / 30) : null;
 }
 const volume = sets => sets.reduce((a, s) => a + (s.w || 0) * (s.r || 0), 0);
+const sessVol = h => Object.values(h.data).reduce((a, x) => a + volume(x), 0);
 
-// 100 meno la variazione media (%) del volume tra sessioni consecutive, sulle ultime 6
+function lastSet(id, index){
+  const h = [...history].reverse().find(row => row.data[id]?.[index] && (row.data[id][index].w != null || row.data[id][index].r != null));
+  return h ? {set: h.data[id][index], date: h.date} : null;
+}
+
+function propose(last, unit, sameDay){
+  if (!last || (last.w == null && last.r == null)) return {w:null, r:null, label:''};
+  if (sameDay) return {w:last.w, r:last.r, label:'Già registrato oggi'};
+  const rir = last.e;
+  const has = last.w > 0;
+  if (rir == null) return {w:last.w, r:last.r, label:'Ultimo valore, senza RIR'};
+  if (rir > 2) {
+    if (has) {
+      const pct = rir >= 4 ? .05 : .025;
+      let w = roundHalf(last.w * (1 + pct));
+      if (w <= last.w) w = roundHalf(last.w + .5);
+      return {w, r:last.r, label:`${pct >= .05 ? '+5%' : '+2,5%'} (prima ${last.w} kg, RIR ${rir >= 4 ? '4+' : rir})`};
+    }
+    const bump = unit === 'sec' ? 5 : 1;
+    return {w:last.w, r:last.r != null ? last.r + bump : null, label: unit === 'sec' ? `+${bump} s (RIR ${rir})` : `+${bump} rip (RIR ${rir})`};
+  }
+  if (rir <= 1 && has && last.r != null && unit !== 'sec') return {w:last.w, r:last.r + 1, label:`Stesso carico, +1 rip (RIR ${rir})`};
+  return {w:last.w, r:last.r, label: rir === 2 ? 'In target, RIR 2' : `Mantieni (RIR ${rir})`};
+}
+
 function consistency(id){
   const v = history.filter(h => h.data[id]).map(h => volume(h.data[id])).filter(Boolean).slice(-6);
   if (v.length < 3) return 'Consistenza: servono almeno 3 sessioni con peso e ripetizioni.';
@@ -158,62 +206,115 @@ function consistency(id){
   return `Consistenza del volume: ${Math.max(1, Math.round(100 - change * 100))}/100`;
 }
 
-// Plateau: volume entro il 3% nelle ultime 3 sessioni
 function trend(id){
   const v = history.filter(h => h.data[id]).map(h => volume(h.data[id])).filter(Boolean).slice(-3);
   if (v.length < 3) return '';
-  if ((Math.max(...v) - Math.min(...v)) / Math.min(...v) <= .03) return 'Volume stabile da 3 allenamenti: valuta un piccolo aumento o uno scarico.';
+  if ((Math.max(...v) - Math.min(...v)) / Math.min(...v) <= .03) return 'Volume stabile da 3 allenamenti.';
   const d = Math.round((v[2] / v[0] - 1) * 100);
   return `Volume nelle ultime 3 sessioni: ${d > 0 ? '+' : ''}${d}%.`;
 }
 
-// Volume di ogni sessione rispetto alla media della stessa scheda, per livello di energia
 function energyText(){
-  const total = h => Object.values(h.data).reduce((a, x) => a + volume(x), 0);
+  const eff = h => {
+    const vol = sessVol(h);
+    if (!vol) return null;
+    const sets = Object.values(h.data).flat().filter(s => s.e != null);
+    if (!sets.length) return null;
+    const rpe = sets.reduce((t, s) => t + 10 - s.e, 0) / sets.length;
+    return vol / Math.max(rpe, 1);
+  };
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-  const rel = f => history.filter(h => h.energy && f(h.energy) && total(h))
-    .map(h => total(h) / avg(history.filter(x => x.session === h.session).map(total).filter(Boolean)));
-  const hi = rel(x => x >= 4), lo = rel(x => x <= 2);
+  const hi = history.filter(h => h.energy >= 4).map(eff).filter(Boolean);
+  const lo = history.filter(h => h.energy && h.energy <= 2).map(eff).filter(Boolean);
   if (hi.length < 3 || lo.length < 3) return 'Energia: servono almeno 3 sessioni con energia 4-5 e 3 con 1-2 per un confronto.';
   const d = Math.round((avg(hi) / avg(lo) - 1) * 100);
-  return `Con energia 4-5 il volume è ${d >= 0 ? '+' : ''}${d}% rispetto a energia 1-2.`;
+  return `Con energia 4-5 l'efficienza è ${d >= 0 ? '+' : ''}${d}% rispetto a energia 1-2.`;
+}
+
+function fatigueReport(){
+  if (history.length < 2) return {score:0, level:'ok', reasons:[], advice:'Servono almeno 2 sessioni per stimare la fatica.', deload:false};
+  const reasons = [];
+  const recent = history.slice(-3).map(sessVol);
+  const vols = recent.filter(v => v > 0);
+  if (vols.length === 3 && vols[1] < vols[0] * .95 && vols[2] < vols[1] * .95) reasons.push({t:'volume in calo nelle ultime 3 sessioni', p:32});
+  else if (vols.length === 3 && vols[2] < vols[0] * .9) reasons.push({t:'volume sotto del 10% rispetto a tre sessioni fa', p:18});
+  const meanRir = sets => {
+    const a = (sets || []).filter(s => s.e != null);
+    return a.length ? a.reduce((t, s) => t + s.e, 0) / a.length : null;
+  };
+  const top = sets => Math.max(0, ...(sets || []).map(s => s.w || 0));
+  let harder = 0;
+  ALL.forEach(e => {
+    const rows = history.filter(h => (h.data[e.id] || []).some(s => s.w != null || s.r != null));
+    if (rows.length < 2) return;
+    const a = rows.at(-2).data[e.id], b = rows.at(-1).data[e.id];
+    const ra = meanRir(a), rb = meanRir(b);
+    if (ra != null && rb != null && top(b) <= top(a) * 1.01 && rb <= ra - 1) harder++;
+  });
+  if (harder >= 2) reasons.push({t:harder + ' esercizi più duri a parità di carico', p:28});
+  else if (harder === 1) reasons.push({t:'un esercizio più duro a parità di carico', p:12});
+  const notes = history.slice(-2).map(h => h.note || '').join('. ').toLowerCase().replace(/(nessun|niente|senza|non)\s+\S+/g, '');
+  const pain = /dolor/.test(notes);
+  if (pain) reasons.push({t:'note di dolore', p:22});
+  if (/stanc|affatic|esaust|spossat|sonno scarso|dormito (male|poco)/.test(notes)) reasons.push({t:'note di stanchezza, affaticamento o sonno scarso', p:16});
+  const last = history.at(-1);
+  if (last && last.min) {
+    const times = history.filter(h => h.session === last.session && h.min && h.date !== last.date).slice(-3).map(h => h.min);
+    if (times.length >= 2 && last.min > 1.2 * times.reduce((a, b) => a + b, 0) / times.length) reasons.push({t:'sessione oltre il 20% più lunga della media', p:12});
+  }
+  const score = Math.min(100, reasons.reduce((a, r) => a + r.p, 0));
+  const deload = score >= 50;
+  const level = deload ? 'critical' : score >= 28 ? 'watch' : 'ok';
+  let advice = 'Mantieni i carichi.';
+  if (level === 'watch') advice = 'Fatica in salita. Mantieni i carichi, non cercare primati.';
+  if (deload) advice = 'Settimana di scarico: 60-70% del carico, stesse ripetizioni, RIR 3-4.';
+  if (pain) advice += ' Hai annotato un dolore: non allenarti sopra al dolore. Se persiste, fallo vedere.';
+  return {score, level, reasons: reasons.map(r => r.t), advice, deload};
 }
 
 function fatigue(){
-  const last = history.at(-1);
-  if (!last || Date.now() - new Date(last.date) > 14 * 864e5) return '';
-  const top = sets => Math.max(...sets.map(s => s.w || 0));
-  const rpe = sets => {
-    const a = sets.filter(s => s.e != null);
-    return a.length ? a.reduce((t, s) => t + 10 - s.e, 0) / a.length : null;
-  };
-  // 1: almeno 2 esercizi con sforzo salito di 1 punto senza aumento di carico
-  const harder = ALL.filter(e => {
-    const [a, b] = history.filter(h => h.data[e.id]).slice(-2).map(h => h.data[e.id]);
-    return b && rpe(a) !== null && rpe(b) !== null && top(b) <= top(a) && rpe(b) - rpe(a) >= 1;
-  }).length >= 2;
-  // 2: durata oltre il 20% in più della media delle precedenti
-  const times = history.filter(h => h.session === last.session && h.min).slice(-4).map(h => h.min);
-  const now = times.pop();
-  const longer = last.min && times.length >= 2 && now > 1.2 * times.reduce((a, b) => a + b) / times.length;
-  // 3: parole chiave nelle ultime due note
-  const notes = history.slice(-2).map(h => h.note || '').join('. ').toLowerCase()
-    .replace(/(nessun|niente|senza|non)\s+\S+/g, '');
-  const tired = /dolor|stanc|esaust|affatic|spossat|dormito (male|poco)/.test(notes);
-  const dropping = ALL.filter(e => {
-    const v = history.filter(h => h.data[e.id]).slice(-3).map(h => volume(h.data[e.id]));
-    return v.length === 3 && v[0] && v[1] < v[0] * .95 && v[2] < v[1] * .95;
-  }).length >= 2;
-  const found = [dropping && 'volume in calo', harder && 'sforzo in aumento', longer && 'sessione più lunga', tired && 'note di stanchezza o dolore'].filter(Boolean);
-  let out = found.length >= 2 || dropping ? `<p>⚠️ Possibile affaticamento (${found.join(', ')}). Valuta una settimana di scarico.</p>` : '';
-  if (/dolor/.test(notes)) out += '<p>Hai annotato un dolore: non allenarti sopra al dolore. Se persiste o è forte, fallo valutare da un medico o fisioterapista.</p>';
-  return out;
+  const f = fatigueReport();
+  const cls = f.deload ? 'alert crit' : f.level === 'watch' ? 'alert warn' : 'alert calm';
+  const why = f.reasons.length ? ' ' + f.reasons.join(', ') + '.' : '';
+  return `<div class="${cls}" role="alert"><strong>Fatica CNS ${f.score}/100</strong><span>${esc(f.advice)}${esc(why)}</span></div>`;
+}
+
+function velocity(id){
+  const pts = [];
+  history.forEach(h => {
+    const rms = (h.data[id] || []).map(oneRM).filter(x => x != null);
+    const t = Date.parse(h.date + 'T12:00:00');
+    if (rms.length && Number.isFinite(t)) pts.push({t, y: Math.max(...rms)});
+  });
+  if (pts.length < 3) return {status:'insufficient', label:'Pochi dati', note:'Servono almeno 3 stime di 1RM (con RIR, fino a 12 ripetizioni totali).'};
+  const win = pts.filter(p => Date.now() - p.t <= 30 * 864e5);
+  let slope = null;
+  if (win.length >= 2) {
+    const n = win.length;
+    const mt = win.reduce((a, p) => a + p.t, 0) / n, my = win.reduce((a, p) => a + p.y, 0) / n;
+    let num = 0, den = 0;
+    win.forEach(p => { num += (p.t - mt) * (p.y - my); den += (p.t - mt) ** 2; });
+    slope = den ? (num / den) * 7 * 864e5 : 0;
+  }
+  const last3 = pts.slice(-3).map(p => p.y);
+  const sudden = last3[1] > 0 && last3[2] < last3[1] * .95;
+  const flat = Math.min(...last3) > 0 && (Math.max(...last3) - Math.min(...last3)) / Math.min(...last3) <= .03;
+  let status = 'linear';
+  if (sudden || (slope != null && slope < -.05)) status = 'overreaching';
+  else if (flat) status = 'plateau';
+  else if ((slope != null && slope > .05) || last3[2] > last3[0]) status = 'linear';
+  else status = 'plateau';
+  const label = {linear:'Progressione lineare', plateau:'Stallo', overreaching:'Calo'}[status];
+  const slopeTxt = slope == null ? '' : ` Pendenza ${slope >= 0 ? '+' : ''}${slope.toFixed(2)} kg/settimana.`;
+  const note = (status === 'plateau' ? 'Stallo: il massimale stimato è piatto nelle ultime 3 sessioni.'
+    : status === 'overreaching' ? 'Calo improvviso della forza stimata. Prima recupera.'
+    : 'Il massimale stimato sta salendo.') + slopeTxt;
+  return {status, label, note};
 }
 
 function render(){
   $('note').value = draft.v['note.' + current] ?? '';
   $('energy').value = draft.v['en.' + current] ?? '';
-  document.body.classList.toggle('b', current === 'B');
   document.querySelectorAll('.tabs button').forEach(b => {
     b.classList.toggle('on', b.dataset.s === current);
     b.setAttribute('aria-pressed', b.dataset.s === current);
@@ -222,25 +323,56 @@ function render(){
     let n = 0, rows = '';
     e.s.forEach(([count, goal]) => {
       for (let i = 0; i < count; i++, n++) {
-        // ultimo valore registrato per questa serie
-        const h = [...history].reverse().find(h => h.data[e.id]?.[n] && (h.data[e.id][n].w !== null || h.data[e.id][n].r !== null));
-        const last = h?.data[e.id][n] || {};
+        const found = lastSet(e.id, n);
+        const prop = propose(found?.set, e.unit, found?.date === today());
         const key = `${e.id}.${n}`;
-        const label = `${e.name}, serie ${n+1}`;
-        const field = (f, name, mode) => `<input data-k="${key}.${f}" inputmode="${mode}" aria-label="${label}, ${name}"
-            placeholder="${name}" value="${draft.v[key+'.'+f] ?? shown[f] ?? ''}">`;
-        const rir = draft.v[key+'.e'] ?? '';
-        const up = last.w && last.e >= 3 && h.date !== today();
-        const shown = up ? {...last, w: last.w + 1} : last;
-        rows += `<div class="set"><span>${n+1}. ${goal}${up ? `<small>📈 Proposto +1 kg (prima ${last.w} kg)</small>` : ''}</span>${field('w','kg','decimal')}${field('r', e.unit || 'rip','numeric')}
-          <select data-k="${key}.e" aria-label="${label}, RIR effettivo"><option value="">RIR</option>${
-          [0,1,2,3,4].map(v => `<option value="${v}" ${String(v) === rir ? 'selected' : ''}>RIR ${v}${v === 4 ? '+' : ''}</option>`).join('')}</select>
-          <button data-ok="${key}.ok" aria-label="${label} fatta" aria-pressed="${!!draft.v[key+'.ok']}">✓</button></div>`;
+        const label = `${e.name}, serie ${n + 1}`;
+        const shown = f => {
+          const stored = draft.v[key + '.' + f];
+          if (stored !== undefined && stored !== '') return {v: stored, sug: false};
+          const suggested = prop[f];
+          return {v: suggested ?? '', sug: suggested != null && suggested !== ''};
+        };
+        const w = shown('w'), r = shown('r');
+        const rir = draft.v[key + '.e'] ?? '';
+        const done = !!draft.v[key + '.ok'];
+        const cls = sug => done ? 'ok' : (sug ? 'sug-active' : '');
+        rows += `<div class="set${done ? ' ok' : ''}"><span>${n + 1}. ${goal}${prop.label ? `<small>${esc(prop.label)}</small>` : ''}</span>
+          <input data-k="${key}.w" inputmode="decimal" aria-label="${label}, kg" placeholder="kg" class="${cls(w.sug)}" value="${esc(w.v)}">
+          <input data-k="${key}.r" inputmode="numeric" aria-label="${label}, ${e.unit || 'rip'}" placeholder="${e.unit || 'rip'}" class="${cls(r.sug)}" value="${esc(r.v)}">
+          <select data-k="${key}.e" aria-label="${label}, RIR effettivo" class="${cls(false)}"><option value="">RIR</option>${
+            [0,1,2,3,4].map(v => `<option value="${v}" ${String(v) === String(rir) ? 'selected' : ''}>RIR ${v}${v === 4 ? '+' : ''}</option>`).join('')}</select>
+          <button type="button" data-ok="${key}.ok" aria-label="${label} fatta" aria-pressed="${done}">✓</button></div>`;
       }
     });
-    return `<article class="ex"><h2>${e.name}</h2><p>Tocca ✓ per confermare ogni serie fatta.</p>
-      ${rows}<button class="rest" data-rest="${e.id}">Avvia recupero (${e.rest} s)</button></article>`;
+    return `<article class="ex"><h2>${e.name}</h2><p>Tocca ✓ oppure conferma il proposto.</p>
+      <button type="button" class="primary rest" data-fill="${e.id}">Conferma proposto</button>
+      ${rows}<button type="button" class="rest" data-rest="${e.id}">Avvia recupero (${e.rest} s)</button></article>`;
   }).join('');
+}
+
+function applyProposal(ex){
+  let n = 0, any = false;
+  ex.s.forEach(([count]) => {
+    for (let i = 0; i < count; i++, n++) {
+      const found = lastSet(ex.id, n);
+      const prop = propose(found?.set, ex.unit, found?.date === today());
+      const key = `${ex.id}.${n}`;
+      const w = draft.v[key + '.w'];
+      const r = draft.v[key + '.r'];
+      const nextW = w !== undefined && w !== '' ? w : (prop.w != null ? String(prop.w) : '');
+      const nextR = r !== undefined && r !== '' ? r : (prop.r != null ? String(prop.r) : '');
+      if (nextW === '' && nextR === '') continue;
+      draft.v[key + '.w'] = nextW;
+      draft.v[key + '.r'] = nextR;
+      if (draft.v[key + '.e'] === undefined || draft.v[key + '.e'] === '') draft.v[key + '.e'] = '2';
+      draft.v[key + '.ok'] = true;
+      draft.t ||= {};
+      draft.t[key + '.ok'] ||= Date.now();
+      any = true;
+    }
+  });
+  return any;
 }
 
 function num(v){
@@ -254,16 +386,14 @@ function save(){
     const total = e.s.reduce((a, g) => a + g[0], 0);
     const sets = Array.from({length: total}, (_, n) => {
       const k = `${e.id}.${n}`;
-      if (!draft.v[k+'.ok']) return {w:null, r:null, e:null};
-      // legge ciò che si vede, compresi i valori pre-compilati
+      if (!draft.v[k + '.ok']) return {w:null, r:null, e:null};
       const val = f => num(document.querySelector(`[data-k="${k}.${f}"]`).value);
       return {w: val('w'), r: val('r'), e: val('e')};
     });
     if (sets.some(s => s.w !== null || s.r !== null)) data[e.id] = sets;
   });
   if (!Object.keys(data).length) { $('msg').textContent = 'Conferma con ✓ almeno una serie prima di salvare.'; return; }
-  const times = Object.entries(draft.t || {})
-    .filter(([k]) => PLANS[current].some(e => k.startsWith(e.id + '.'))).map(([, t]) => t);
+  const times = Object.entries(draft.t || {}).filter(([k]) => PLANS[current].some(e => k.startsWith(e.id + '.'))).map(([, t]) => t);
   const min = times.length > 1 ? Math.round((Math.max(...times) - Math.min(...times)) / 60000) || null : null;
   const rec = {date: today(), session: current, data, min, note: $('note').value.trim(), energy: num($('energy').value)};
   const next = history.filter(h => !(h.date === rec.date && h.session === current));
@@ -288,6 +418,10 @@ function renderLog(){
     }).join('')}</details>`).join('') || '<p class="last">Nessun allenamento salvato.</p>';
   $('more').hidden = list.length <= 8;
   $('more').textContent = showAll ? 'Mostra solo i recenti' : `Mostra tutti (${list.length})`;
+  $('velo').innerHTML = ALL.map(e => {
+    const v = velocity(e.id);
+    return `<p><b>${esc(e.name)}</b> — ${esc(v.label)}. ${esc(v.note)}</p>`;
+  }).join('');
 }
 
 let chart;
@@ -305,20 +439,21 @@ function drawChart(){
     return {rm: rm && +rm.toFixed(1), note: h.note || '', min: h.min || null, d: fmtDate(h.date), w, v: vol || null,
       e: rpe.length ? +(rpe.reduce((a, b) => a + b) / rpe.length).toFixed(1) : null};
   }).filter(p => (m === 'd' ? p.min : p[m]) !== null);
-  const notes = {w:'Giallo: peso massimo. Verde tratteggiato: 1RM stimato (serve il RIR, fino a 12 ripetizioni totali).', v:'Somma di peso × ripetizioni di tutte le serie.',
-    e:'RPE stimato (10 − RIR, giallo) e peso massimo (blu).',
+  const notes = {w:'Arancio: peso massimo. Bianco tratteggiato: 1RM stimato (serve il RIR, fino a 12 ripetizioni totali).', v:'Somma di peso × ripetizioni di tutte le serie.',
+    e:'RPE stimato (10 − RIR, arancio) e peso massimo (bianco).',
     d:`Minuti dalla prima all’ultima serie confermata, sessione ${ses}.`};
   $('empty').textContent = points.length ? notes[m] : 'Ancora nessun dato per questo grafico.';
-  const line = (key, color, axis) => ({data: points.map(p => p[key]), borderColor: color, backgroundColor: color, pointRadius: 5, yAxisID: axis});
-  const axis = extra => ({ticks: {color: '#9aa4b2'}, grid: {color: '#353c47'}, grace: '10%', ...extra});
+  const line = (key, color, axis) => ({data: points.map(p => p[key]), borderColor: color, backgroundColor: color, pointRadius: 5, borderWidth: 3, yAxisID: axis});
+  const axis = extra => ({ticks: {color: '#d6d6d6'}, grid: {color: '#2a2a2a'}, grace: '10%', ...extra});
   const scales = {x: axis(), y: axis()};
-  const sets = [line(m === 'd' ? 'min' : m, '#ffd43b', 'y')];
+  const sets = [line(m === 'd' ? 'min' : m, '#ff3b1f', 'y')];
   if (m === 'e') {
     scales.y1 = axis({position: 'right', grid: {display: false}});
-    sets.push(line('w', '#4c9dff', 'y1'));
+    sets.push(line('w', '#ffffff', 'y1'));
   }
-  if (m === 'w') sets.push({...line('rm', '#2fbf71', 'y'), borderDash: [6, 5], spanGaps: true});
-  $('score').innerText = [consistency(id), trend(id), energyText()].filter(Boolean).join('\n');
+  if (m === 'w') sets.push({...line('rm', '#ffffff', 'y'), borderDash: [6, 5], spanGaps: true});
+  const vel = velocity(id);
+  $('score').innerText = [consistency(id), trend(id), vel.label + '. ' + vel.note, energyText()].filter(Boolean).join('\n');
   chart?.destroy();
   chart = new Chart($('chart'), {type: 'line', data: {labels: points.map(p => p.d), datasets: sets},
     options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {footer: i => points[i[0].dataIndex].note}}}, scales}});
@@ -336,7 +471,6 @@ async function exportData(){
   a.click();
 }
 
-// Accetta solo dati ben formati; a parità di giorno e sessione vince il backup
 async function importData(file){
   try {
     const clean = JSON.parse(await file.text()).map(h => {
@@ -360,30 +494,111 @@ function report(){
   if (!history.length) { $('msg').textContent = 'Salva almeno un allenamento.'; return; }
   const month = history.at(-1).date.slice(0, 7);
   const list = history.filter(h => h.date.startsWith(month));
-  const vols = list.map(h => Object.values(h.data).reduce((a, x) => a + volume(x), 0));
+  const vols = list.map(sessVol);
+  const total = Math.round(vols.reduce((a, b) => a + b, 0));
   const top = Math.max(...vols, 1);
+  const fat = fatigueReport();
+  const energies = list.map(h => h.energy).filter(n => n != null);
+  const avgE = energies.length ? (energies.reduce((a, b) => a + b, 0) / energies.length).toFixed(1) : 'n.d.';
+  const rpes = list.flatMap(h => Object.values(h.data).flat().filter(s => s.e != null).map(s => 10 - s.e));
+  const avgRpe = rpes.length ? (rpes.reduce((a, b) => a + b, 0) / rpes.length).toFixed(1) : 'n.d.';
   const rows = ALL.map(e => {
-    const w = list.filter(h => h.data[e.id]).map(h => Math.max(...h.data[e.id].map(s => s.w || 0)));
-    return w.length ? `<tr><td>${e.name}</td><td>${w[0]}</td><td>${w.at(-1)}</td><td>${Math.max(...w)}</td></tr>` : '';
+    const w = list.filter(h => h.data[e.id]).map(h => Math.max(0, ...h.data[e.id].map(s => s.w || 0))).filter(Boolean);
+    if (!w.length) return '';
+    const v = velocity(e.id);
+    return `<tr><td>${esc(e.name)}</td><td>${w[0]}</td><td>${w.at(-1)}</td><td>${Math.max(...w)}</td><td>${esc(v.label)}</td></tr>`;
   }).join('');
-  $('report').innerHTML = `<h1>PRIMAL GYM</h1><p>Report ${month.split('-').reverse().join('/')}: ${list.length} allenamenti, volume ${Math.round(vols.reduce((a, b) => a + b, 0))} kg</p>
-    <table><tr><th>Esercizio (kg)</th><th>Primo</th><th>Ultimo</th><th>Massimo</th></tr>${rows}</table>
-    <table><tr><th>Data</th><th>Volume (kg)</th><th style="width:55%"></th></tr>${list.map((h, i) =>
-      `<tr><td>${fmtDate(h.date)} ${h.session}</td><td>${Math.round(vols[i])}</td><td><i style="width:${vols[i] / top * 100}%"></i></td></tr>`).join('')}</table>`;
+  const coach = [fat.advice, energyText()].join(' ');
+  $('report').innerHTML = `<h1>PRIMAL GYM</h1>
+    <p class="meta">Mese ${esc(month.split('-').reverse().join('/'))}</p>
+    <h2>Riepilogo</h2>
+    <p>${list.length} allenamenti · volume ${total} kg · energia media ${avgE}/5 · sforzo medio ${avgRpe}/10 · fatica CNS attuale ${fat.score}/100 (${esc(fat.level)})</p>
+    <h2>Consigli del coach</h2>
+    <p class="coach">${esc(coach)}</p>
+    <h2>Progressioni</h2>
+    <table><tr><th>Esercizio (kg)</th><th>Primo</th><th>Ultimo</th><th>Massimo</th><th>Trend</th></tr>${rows}</table>
+    <h2>Volume per sessione</h2>
+    <table><tr><th>Data</th><th>Volume (kg)</th><th>Andamento</th></tr>${list.map((h, i) =>
+      `<tr><td>${fmtDate(h.date)} ${h.session}</td><td>${Math.round(vols[i])}</td><td><span class="bar"><i style="width:${Math.round(vols[i] / top * 100)}%"></i></span></td></tr>`).join('')}</table>
+    <p class="foot">Analisi locale sui dati salvati nel browser. Non è un parere medico.</p>`;
   window.print();
 }
 
-async function copyForAI(){
-  const lines = history.slice(-6).map(h => `${h.date}, sessione ${h.session}, energia ${h.energy || '?'}/5, nota: ${h.note || '-'}\n` +
-    Object.entries(h.data).map(([id, sets]) => `- ${ALL.find(e => e.id === id).name}: ` +
-      sets.filter(s => s.w !== null || s.r !== null).map(s => `${s.w ?? '-'} kg x ${s.r ?? '-'} (RIR ${s.e ?? '?'})`).join(', ')).join('\n'));
+async function copyText(text){
   try {
-    await navigator.clipboard.writeText(`Questi sono i miei ultimi allenamenti:\n${lines.join('\n')}\n\nLa mia domanda: `);
-    $('msg').textContent = 'Copiato: incollalo nella tua IA e scrivi la domanda.';
-  } catch { $('msg').textContent = 'Copia non riuscita.'; }
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.top = '0';
+  area.style.left = '0';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.focus();
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  area.remove();
+  return ok;
 }
 
-// Timer basato sull'orario di fine: resta preciso anche se il browser va in background
+async function copyForAI(){
+  if (!history.length) { $('msg').textContent = 'Salva almeno un allenamento.'; return; }
+  const fat = fatigueReport();
+  const energies = history.map(h => h.energy).filter(n => n != null);
+  const avgE = energies.length ? (energies.reduce((a, b) => a + b, 0) / energies.length).toFixed(1) : 'n.d.';
+  const vols = history.slice(-4).map(sessVol).filter(v => v > 0);
+  const trend = vols.length < 3 ? 'trend non calcolabile, poche sessioni'
+    : vols.at(-1) <= vols[0] * .92 ? 'volume in calo, fatica probabile in aumento'
+    : vols.at(-1) >= vols[0] * 1.08 ? 'volume in crescita' : 'volume stabile';
+  const sessions = history.slice(-5).map(h => {
+    const lines = Object.entries(h.data).map(([id, sets]) => {
+      const e = ALL.find(x => x.id === id);
+      const done = (sets || []).filter(s => s.w != null || s.r != null);
+      const bits = done.map(s => {
+        const rm = oneRM(s);
+        return `${s.w ?? '-'} kg x ${s.r ?? '-'} ${e.unit || 'rip'}, RIR ${s.e ?? '?'}${rm ? ', 1RM ' + rm.toFixed(1) + ' kg' : ''}`;
+      }).join('; ');
+      return `- ${e.name}: ${bits || 'nessuna serie'}`;
+    });
+    return `### ${h.date} · Sessione ${h.session}\n- Energia: ${h.energy ?? '?'}/5\n- Note: ${h.note || 'nessuna'}\n${lines.join('\n')}`;
+  }).join('\n\n');
+  const text = [
+    '# PRIMAL GYM — report tecnico per il coach',
+    '',
+    'Sei un coach di forza. Usa solo i dati sotto. Non inventare carichi assenti. Rispondi in italiano.',
+    '',
+    '## Metadata atleta',
+    `- Sessioni registrate: ${history.length}`,
+    `- Energia media: ${avgE}/5`,
+    `- Fatigue score attuale: ${fat.score}/100`,
+    `- Livello: ${fat.level}${fat.deload ? ' (scarico consigliato)' : ''}`,
+    `- Trend: ${trend}`,
+    '',
+    '## Analisi della fatica',
+    `- Segnali: ${fat.reasons.join('; ') || 'nessun segnale rilevante'}`,
+    `- Consiglio: ${fat.advice}`,
+    `- ${energyText()}`,
+    '',
+    '## Ultime 5 sessioni',
+    sessions,
+    '',
+    '## Trend di forza',
+    ALL.map(e => { const v = velocity(e.id); return `- ${e.name}: ${v.label}. ${v.note}`; }).join('\n'),
+    '',
+    'Basandoti su questi dati, consiglami come gestire la prossima sessione.'
+  ].join('\n');
+  const ok = await copyText(text);
+  $('msg').textContent = ok
+    ? 'Report copiato. Incollalo nel coach IA: la domanda è già in fondo.'
+    : 'Copia non riuscita. Tieni premuto il testo e copialo a mano.';
+}
+
 let end = 0, tick, audio, lock;
 function startTimer(e){
   try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
@@ -395,7 +610,7 @@ function startTimer(e){
 }
 function run(){
   clearInterval(tick);
-  $('timer').classList.remove('done');
+  $('timer').classList.remove('done', 'urgent');
   tick = setInterval(update, 250);
   update();
 }
@@ -403,9 +618,11 @@ function update(){
   const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
   $('time').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   document.body.classList.toggle('warn', left > 0 && left <= 5);
+  $('timer').classList.toggle('urgent', left > 0 && left <= 5);
   if (left) return;
   clearInterval(tick);
   $('time').textContent = 'Vai!';
+  $('timer').classList.remove('urgent');
   $('timer').classList.add('done');
   navigator.vibrate?.([400, 150, 400, 150, 400]);
   if (audio) [0, .25, .5, .75, 1].forEach(t => {
@@ -426,29 +643,69 @@ document.querySelector('.tabs').onclick = ev => {
 function setDraft(key, value){
   draft.v[key] = value;
   if (key.endsWith('.ok')) {
-    // orario della prima conferma di ogni serie
     draft.t ||= {};
     if (value) draft.t[key] ||= Date.now(); else delete draft.t[key];
   }
   store('gym-draft', draft);
 }
+function acceptGhost(input){
+  if (!input.classList.contains('sug-active')) return;
+  const set = input.closest('.set');
+  if (!set) return;
+  set.querySelectorAll('input[data-k],select[data-k]').forEach(el => {
+    if (el.value !== '') setDraft(el.dataset.k, el.value);
+    el.classList.remove('sug-active');
+    el.classList.add('ok');
+  });
+  const ok = set.querySelector('[data-ok]');
+  set.classList.add('ok');
+  if (!ok || draft.v[ok.dataset.ok]) return;
+  ok.setAttribute('aria-pressed', 'true');
+  setDraft(ok.dataset.ok, true);
+}
+$('list').onpointerdown = ev => {
+  const input = ev.target.closest('input.sug-active');
+  if (input) acceptGhost(input);
+};
 $('list').oninput = ev => {
   const k = ev.target.dataset.k;
   if (!k) return;
   if (ev.target.tagName === 'INPUT') ev.target.value = ev.target.value.replace(/[^\d.,]/g, '');
   setDraft(k, ev.target.value);
-  // modificare una serie la segna come fatta
-  const ok = ev.target.parentElement.querySelector('[data-ok]');
-  ok.setAttribute('aria-pressed', true);
+  ev.target.classList.remove('sug-active');
+  ev.target.classList.add('ok');
+  const set = ev.target.closest('.set');
+  if (set) set.classList.add('ok');
+  const ok = set && set.querySelector('[data-ok]');
+  if (!ok) return;
+  ok.setAttribute('aria-pressed', 'true');
   setDraft(ok.dataset.ok, true);
 };
 $('list').onclick = ev => {
-  const {rest, ok} = ev.target.dataset;
-  if (rest) startTimer(ALL.find(e => e.id === rest));
-  if (ok) {
-    setDraft(ok, !draft.v[ok]);
-    ev.target.setAttribute('aria-pressed', draft.v[ok]);
+  const fill = ev.target.closest('[data-fill]');
+  const rest = ev.target.closest('[data-rest]');
+  const ok = ev.target.closest('[data-ok]');
+  if (fill) {
+    const ex = ALL.find(e => e.id === fill.dataset.fill);
+    if (!applyProposal(ex)) { $('msg').textContent = 'Nessun carico da proporre: inserisci questa serie a mano.'; return; }
+    store('gym-draft', draft);
+    render();
+    $('msg').textContent = 'Proposto confermato. Controlla il RIR e salva.';
+    return;
   }
+  if (rest) startTimer(ALL.find(e => e.id === rest.dataset.rest));
+  if (ok) {
+    setDraft(ok.dataset.ok, !draft.v[ok.dataset.ok]);
+    ok.setAttribute('aria-pressed', !!draft.v[ok.dataset.ok]);
+  }
+};
+$('fillall').onclick = () => {
+  let any = false;
+  PLANS[current].forEach(e => { if (applyProposal(e)) any = true; });
+  if (!any) { $('msg').textContent = 'Nessun carico da proporre su questa sessione.'; return; }
+  store('gym-draft', draft);
+  render();
+  $('msg').textContent = 'Proposti confermati. Controlla il RIR e salva.';
 };
 $('add').onclick = () => { end = Math.max(end, Date.now()) + 15000; run(); };
 $('stop').onclick = () => { document.body.classList.remove('warn'); clearInterval(tick); $('timer').hidden = true; lock?.release(); };
